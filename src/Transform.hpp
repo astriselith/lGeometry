@@ -19,6 +19,7 @@ public:
     static void _toMatrix3(const Transform& t, Matrix3& out);
     static void _inverse(const Transform& t, Transform& out);
     static void _compose(const Transform& parent, const Transform& child, Transform& out);
+    static void _blend(const Transform& a, const Transform& b, float t, Transform& out);
     static void _transformPoint(const Transform& t, const Vector3& p, Vector3& out);
     static void _transformDirection(const Transform& t, const Vector3& v, Vector3& out);
     static void _transformNormal(const Transform& t, const Vector3& n, Vector3& out);
@@ -29,6 +30,7 @@ public:
     static Matrix3    toMatrix3(const Transform& t);
     static Transform  inverse(const Transform& t);
     static Transform  compose(const Transform& parent, const Transform& child);
+    static Transform  blend(const Transform& a, const Transform& b, float t);
     static Vector3    transformPoint(const Transform& t, const Vector3& p);
     static Vector3    transformDirection(const Transform& t, const Vector3& v);
     static Vector3    transformNormal(const Transform& t, const Vector3& n);
@@ -40,6 +42,7 @@ public:
     Matrix4    toMatrix4() const;
     Matrix3    toMatrix3() const;
     Transform  inverse() const;
+    Transform  blend(const Transform& other, float t) const;
     Transform  composedWith(const Transform& child) const;
     Transform  composedInto(const Transform& parent) const;
     Vector3    transformPoint(const Vector3& p) const;

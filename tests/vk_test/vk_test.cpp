@@ -28,11 +28,7 @@
 #include "Vertex.hpp"
 #include "Mesh.hpp"
 #include "Transform.hpp"
-#include "Shape.hpp"
-#include "primitive/Sphere.hpp"
-#include "primitive/Cube.hpp"
-#include "primitive/Plane.hpp"
-#include "primitive/Triangle.hpp"
+#include "parser/OBJParser.hpp"
 
 constexpr uint32_t WIDTH = 800;
 constexpr uint32_t HEIGHT = 400;
@@ -196,13 +192,13 @@ private:
         window = glfwCreateWindow(WIDTH, HEIGHT, "Vulkan + Geometry", nullptr, nullptr);
     }
 
-    void addShape(std::unique_ptr<Shape> shape,
-                  const Vector3 &position,
-                  const Quaternion &rotation = Quaternion::identity(),
-                  const Vector3 &scale = Vector3::one())
+    void addMesh(Mesh mesh,
+                 const Vector3 &position,
+                 const Quaternion &rotation = Quaternion::identity(),
+                 const Vector3 &scale = Vector3::one())
     {
         auto d = std::make_unique<Drawable>();
-        shape->_mesh(d->mesh);
+        d->mesh = std::move(mesh);
 
         auto t = std::make_unique<Transform>();
         t->position = position;
@@ -215,19 +211,12 @@ private:
 
     void initVulkan()
     {
-        addShape(std::make_unique<Cube>(Vector3{-0.5, -0.5, -0.5}, Vector3{0.5, 0.5, 0.5}),
-                 Vector3{-2.0, 0.0, 0.0});
-
-        addShape(std::make_unique<Sphere>(Vector3::zero(), 0.5),
-                 Vector3{-0.7, 0.0, 0.0});
-
-        addShape(std::make_unique<Plane>(Vector3{0, 0, 1}, 0.0),
-                 Vector3{0.7, 0.0, 0.0});
-
-        addShape(std::make_unique<Triangle>(Vector3{-0.5, -0.5, 0.0},
-                                            Vector3{0.5, -0.5, 0.0},
-                                            Vector3{0.0, 0.5, 0.0}),
-                 Vector3{2.0, 0.0, 0.0});
+        addMesh(OBJParser::load(
+                    "../models/762x39mm_ak-47_cartridge_-_clean_low_poly/"
+                    "762x39mm_ak-47_cartridge_-_clean_low_poly.obj"),
+                Vector3{0.0, -0.84, 0.0},
+                Quaternion::identity(),
+                Vector3{30.0, 30.0, 30.0});
 
         createInstance();
         setupDebugMessenger();

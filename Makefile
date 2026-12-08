@@ -7,7 +7,6 @@ ARFLAGS  := rcs
 SRC_DIR  := src
 BUILD    := build
 LIB      := $(BUILD)/libgeometry.a
-TEST     := $(BUILD)/test
 
 MATH_DIR := ../Math/build
 MATH_LIB := $(MATH_DIR)/libmath.a
@@ -16,7 +15,7 @@ SRCS     := $(shell find $(SRC_DIR) -name '*.cpp')
 OBJS     := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD)/%.o,$(SRCS))
 DEPS     := $(OBJS:.o=.d)
 
-.PHONY: all clean test run math
+.PHONY: all clean math
 
 all: math $(LIB)
 
@@ -30,18 +29,6 @@ $(LIB): $(OBJS)
 $(BUILD)/%.o: $(SRC_DIR)/%.cpp | math
 	@mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
-
-$(TEST): main.cpp $(LIB) | math
-	@mkdir -p $(@D)
-	$(CXX) $(CXXFLAGS) main.cpp \
-	       -L$(BUILD) -lgeometry \
-	       -L$(MATH_DIR) -lmath \
-	       -o $@
-
-test: $(TEST)
-	./$(TEST)
-
-run: test
 
 clean:
 	rm -rf $(BUILD)
