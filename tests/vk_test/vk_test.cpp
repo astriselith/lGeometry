@@ -28,7 +28,7 @@
 #include "Vertex.hpp"
 #include "Mesh.hpp"
 #include "Transform.hpp"
-#include "parser/OBJParser.hpp"
+#include "OBJParser.hpp"
 
 constexpr uint32_t WIDTH = 800;
 constexpr uint32_t HEIGHT = 400;
