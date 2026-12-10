@@ -21,7 +21,6 @@
 #include "Math.hpp"
 #include "Vector2.hpp"
 #include "Vector3.hpp"
-#include "Vector4.hpp"
 #include "Matrix4.hpp"
 #include "Quaternion.hpp"
 
@@ -75,7 +74,7 @@ struct ObjectUBO
     alignas(16) float model[16];
 };
 
-static std::vector<VkVertex> convertVertices(const std::vector<Vertex> &src)
+static std::vector<VkVertex> convertVertices(const std::vector<VertexF> &src)
 {
     std::vector<VkVertex> out(src.size());
     for (size_t i = 0; i < src.size(); ++i)
@@ -95,17 +94,17 @@ static std::vector<VkVertex> convertVertices(const std::vector<Vertex> &src)
     return out;
 }
 
-static void mat4ToFloat(const Matrix4 &m, float out[16])
+static void mat4ToFloat(const Matrix4F &m, float out[16])
 {
-    double tmp[16];
-    Matrix4::_toArray(m, tmp);
+    float tmp[16];
+    Matrix4F::_toArray(m, tmp);
     for (int i = 0; i < 16; ++i)
         out[i] = static_cast<float>(tmp[i]);
 }
 
 struct Drawable
 {
-    Mesh mesh;
+    MeshF mesh;
 
     vk::raii::Buffer vertexBuffer{nullptr};
     vk::raii::DeviceMemory vertexBufferMemory{nullptr};
@@ -177,7 +176,7 @@ private:
     std::vector<vk::raii::DescriptorSet> sceneDescriptorSets;
 
     std::vector<std::unique_ptr<Drawable>> drawables;
-    std::vector<std::unique_ptr<Transform>> transforms;
+    std::vector<std::unique_ptr<TransformF>> transforms;
     std::vector<vk::raii::Semaphore> imageAvailableSemaphores;
     std::vector<vk::raii::Semaphore> renderFinishedSemaphores;
     std::vector<vk::raii::Fence> inFlightFences;
@@ -192,15 +191,15 @@ private:
         window = glfwCreateWindow(WIDTH, HEIGHT, "Vulkan + Geometry", nullptr, nullptr);
     }
 
-    void addMesh(Mesh mesh,
-                 const Vector3 &position,
-                 const Quaternion &rotation = Quaternion::identity(),
-                 const Vector3 &scale = Vector3::one())
+    void addMesh(MeshF mesh,
+                 const Vector3F &position,
+                 const QuaternionF &rotation = QuaternionF::identity(),
+                 const Vector3F &scale = Vector3F::one())
     {
         auto d = std::make_unique<Drawable>();
         d->mesh = std::move(mesh);
 
-        auto t = std::make_unique<Transform>();
+        auto t = std::make_unique<TransformF>();
         t->position = position;
         t->rotation = rotation;
         t->scale = scale;
@@ -211,12 +210,12 @@ private:
 
     void initVulkan()
     {
-        addMesh(OBJParser::load(
+        addMesh(OBJParserF::load(
                     "../models/762x39mm_ak-47_cartridge_-_clean_low_poly/"
                     "762x39mm_ak-47_cartridge_-_clean_low_poly.obj"),
-                Vector3{0.0, -0.84, 0.0},
-                Quaternion::identity(),
-                Vector3{30.0, 30.0, 30.0});
+                Vector3F{0.0, -0.84, 0.0},
+                QuaternionF::identity(),
+                Vector3F{30.0, 30.0, 30.0});
 
         createInstance();
         setupDebugMessenger();
@@ -897,12 +896,12 @@ private:
         auto now = std::chrono::high_resolution_clock::now();
         double time = std::chrono::duration<double>(now - startTime).count();
 
-        Matrix4 view = Matrix4::lookAt(
-            Vector3{0.0, 1.5, 6.0},
-            Vector3{0.0, 0.0, 0.0},
-            Vector3{0.0, 1.0, 0.0});
+        Matrix4F view = Matrix4F::lookAt(
+            Vector3F{0.0, 1.5, 6.0},
+            Vector3F{0.0, 0.0, 0.0},
+            Vector3F{0.0, 1.0, 0.0});
 
-        Matrix4 proj = Matrix4::perspective(
+        Matrix4F proj = Matrix4F::perspective(
             Math::radians(45.0),
             swapChainExtent.width / (double)swapChainExtent.height,
             0.1, 20.0);
@@ -911,7 +910,7 @@ private:
         mat4ToFloat(view, scene.view);
         mat4ToFloat(proj, scene.proj);
 
-        Vector3 lightDir = Vector3{0.5, -1.0, 0.5}.normalize();
+        Vector3F lightDir = Vector3F{0.5, -1.0, 0.5}.normalize();
         scene.lightDir[0] = (float)lightDir.x;
         scene.lightDir[1] = (float)lightDir.y;
         scene.lightDir[2] = (float)lightDir.z;
@@ -928,10 +927,10 @@ private:
 
         for (size_t i = 0; i < drawables.size(); ++i)
         {
-            Transform t = *transforms[i];
+            TransformF t = *transforms[i];
 
-            Quaternion spin = Quaternion::fromAxisAngle(
-                Vector3::unitY(),
+            QuaternionF spin = QuaternionF::fromAxisAngle(
+                Vector3F::unitY(),
                 time * Math::radians(60.0) * (double)(i + 1));
 
             t.rotation = (spin * t.rotation).normalize();

@@ -1,7 +1,8 @@
 CompileFlags:
   Add:
     - "-std=gnu++17"
+    - "-xc++"
     - "-Wall"
     - "-Wextra"
-    - "-I../src"
+    - "-I.."
     - "-I../../../Math/src"

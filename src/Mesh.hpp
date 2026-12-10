@@ -11,10 +11,14 @@
 #include "Matrix3.hpp"
 #include "Matrix4.hpp"
 
+#include <type_traits>
+
+template <typename T>
 class Mesh
 {
+    static_assert(std::is_arithmetic_v<T>, "Mesh<T> requires an arithmetic type");
 public:
-    std::vector<Vertex> vertices;
+    std::vector<Vertex<T>> vertices;
     std::vector<uint32_t> indices;
 
     Mesh() = default;
@@ -24,38 +28,43 @@ public:
     size_t triangleCount() const;
     bool empty() const;
 
-    Vertex &vertex(size_t i);
-    const Vertex &vertex(size_t i) const;
+    Vertex<T> &vertex(size_t i);
+    const Vertex<T> &vertex(size_t i) const;
 
-    static void _bounds(const Mesh &m, AABB &out);
-    static void _centroid(const Mesh &m, Vector3 &out);
-    static void _transform(const Mesh &m, const Matrix4 &t, Mesh &out);
-    static void _transform(const Mesh &m, const Matrix4 &t, const Matrix3 &normalMat, Mesh &out);
-    static void _transform(const Mesh &m, const Transform &t, Mesh &out);
-    static void _merge(const Mesh &a, const Mesh &b, Mesh &out);
-    static void _computeNormals(Mesh &m);
-    static void _computeSmoothNormals(Mesh &m);
-    static void _flipWinding(Mesh &m);
-    static void _reverse(Mesh &m);
+    static void _bounds(const Mesh<T> &m, AABB<T> &out);
+    static void _centroid(const Mesh<T> &m, Vector3<T> &out);
+    static void _transform(const Mesh<T> &m, const Matrix4<T> &t, Mesh<T> &out);
+    static void _transform(const Mesh<T> &m, const Matrix4<T> &t, const Matrix3<T> &normalMat, Mesh<T> &out);
+    static void _transform(const Mesh<T> &m, const Transform<T> &t, Mesh<T> &out);
+    static void _merge(const Mesh<T> &a, const Mesh<T> &b, Mesh<T> &out);
+    static void _computeNormals(Mesh<T> &m);
+    static void _computeSmoothNormals(Mesh<T> &m);
+    static void _flipWinding(Mesh<T> &m);
+    static void _reverse(Mesh<T> &m);
 
-    static AABB bounds(const Mesh &m);
-    static Vector3 centroid(const Mesh &m);
-    static Mesh transform(const Mesh &m, const Matrix4 &t);
-    static Mesh transform(const Mesh &m, const Matrix4 &t, const Matrix3 &normalMat);
-    static Mesh transform(const Mesh &m, const Transform &t);
-    static Mesh merge(const Mesh &a, const Mesh &b);
-    static Mesh reversed(const Mesh &m);
+    static AABB<T> bounds(const Mesh<T> &m);
+    static Vector3<T> centroid(const Mesh<T> &m);
+    static Mesh<T> transform(const Mesh<T> &m, const Matrix4<T> &t);
+    static Mesh<T> transform(const Mesh<T> &m, const Matrix4<T> &t, const Matrix3<T> &normalMat);
+    static Mesh<T> transform(const Mesh<T> &m, const Transform<T> &t);
+    static Mesh<T> merge(const Mesh<T> &a, const Mesh<T> &b);
+    static Mesh<T> reversed(const Mesh<T> &m);
 
-    AABB bounds() const;
-    Vector3 centroid() const;
-    Mesh transformed(const Matrix4 &t) const;
-    Mesh transformed(const Matrix4 &t, const Matrix3 &normalMat) const;
-    Mesh transformed(const Transform &t) const;
-    Mesh merged(const Mesh &other) const;
-    Mesh reversed() const;
+    AABB<T> bounds() const;
+    Vector3<T> centroid() const;
+    Mesh<T> transformed(const Matrix4<T> &t) const;
+    Mesh<T> transformed(const Matrix4<T> &t, const Matrix3<T> &normalMat) const;
+    Mesh<T> transformed(const Transform<T> &t) const;
+    Mesh<T> merged(const Mesh<T> &other) const;
+    Mesh<T> reversed() const;
 
     void computeNormals();
     void computeSmoothNormals();
     void flipWinding();
     void reverse();
 };
+
+using MeshF = Mesh<float>;
+using MeshD = Mesh<double>;
+
+#include "Mesh.tpp"
