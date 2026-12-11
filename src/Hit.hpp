@@ -1,5 +1,6 @@
 #pragma once
 
+#include "macro.h"
 #include "Vector2.hpp"
 #include "Vector3.hpp"
 #include "Math.hpp"
@@ -38,10 +39,11 @@ public:
     bool isValid() const;
     T distance() const;
 
-    Hit<T> reversed() const;
+Hit<T> reversed() const { inlining return Hit<T>::reversed(*this); }
 
     bool operator==(const Hit<T> &o) const;
     bool operator!=(const Hit<T> &o) const;
+
 };
 
 using HitF = Hit<float>;

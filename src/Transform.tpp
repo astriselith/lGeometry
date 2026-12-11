@@ -2,10 +2,10 @@
 
 #include "Transform.hpp"
 
-
 template <typename T>
-Transform<T>::Transform(const Vector3<T> &position_, const Quaternion<T> &rotation_,
-                     const Vector3<T> &scale_)
+Transform<T>::Transform(const Vector3<T> &position_,
+                        const Quaternion<T> &rotation_,
+                        const Vector3<T> &scale_)
     : position(position_), rotation(rotation_), scale(scale_) {}
 
 template <typename T>
@@ -31,11 +31,11 @@ void Transform<T>::_inverse(const Transform<T> &t, Transform<T> &out) {
   invRot = invRot.normalize();
 
   Vector3<T> invScale{t.scale.x != 0.0 ? 1.0 / t.scale.x : 0.0,
-                   t.scale.y != 0.0 ? 1.0 / t.scale.y : 0.0,
-                   t.scale.z != 0.0 ? 1.0 / t.scale.z : 0.0};
+                      t.scale.y != 0.0 ? 1.0 / t.scale.y : 0.0,
+                      t.scale.z != 0.0 ? 1.0 / t.scale.z : 0.0};
 
   Vector3<T> pScaled{t.position.x * invScale.x, t.position.y * invScale.y,
-                  t.position.z * invScale.z};
+                     t.position.z * invScale.z};
 
   Vector3<T> invPos = invRot.rotate(-pScaled);
 
@@ -45,22 +45,22 @@ void Transform<T>::_inverse(const Transform<T> &t, Transform<T> &out) {
 }
 
 template <typename T>
-void Transform<T>::_compose(const Transform<T> &parent, const Transform<T> &child,
-                         Transform<T> &out) {
+void Transform<T>::_compose(const Transform<T> &parent,
+                            const Transform<T> &child, Transform<T> &out) {
   Vector3<T> childScaled{parent.scale.x * child.position.x,
-                      parent.scale.y * child.position.y,
-                      parent.scale.z * child.position.z};
+                         parent.scale.y * child.position.y,
+                         parent.scale.z * child.position.z};
 
   out.position = parent.position + parent.rotation.rotate(childScaled);
   out.rotation = parent.rotation * child.rotation;
   out.scale =
       Vector3<T>{parent.scale.x * child.scale.x, parent.scale.y * child.scale.y,
-              parent.scale.z * child.scale.z};
+                 parent.scale.z * child.scale.z};
 }
 
 template <typename T>
 void Transform<T>::_blend(const Transform<T> &a, const Transform<T> &b, T t,
-                       Transform<T> &out) {
+                          Transform<T> &out) {
   out.position = Vector3<T>::lerp(a.position, b.position, t);
   out.rotation = Quaternion<T>::slerp(a.rotation, b.rotation, t);
   out.scale = Vector3<T>::lerp(a.scale, b.scale, t);
@@ -68,21 +68,21 @@ void Transform<T>::_blend(const Transform<T> &a, const Transform<T> &b, T t,
 
 template <typename T>
 void Transform<T>::_transformPoint(const Transform<T> &t, const Vector3<T> &p,
-                                Vector3<T> &out) {
+                                   Vector3<T> &out) {
   Vector3<T> s{p.x * t.scale.x, p.y * t.scale.y, p.z * t.scale.z};
   out = t.position + t.rotation.rotate(s);
 }
 
 template <typename T>
-void Transform<T>::_transformDirection(const Transform<T> &t, const Vector3<T> &v,
-                                    Vector3<T> &out) {
+void Transform<T>::_transformDirection(const Transform<T> &t,
+                                       const Vector3<T> &v, Vector3<T> &out) {
   Vector3<T> s{v.x * t.scale.x, v.y * t.scale.y, v.z * t.scale.z};
   out = t.rotation.rotate(s);
 }
 
 template <typename T>
 void Transform<T>::_transformNormal(const Transform<T> &t, const Vector3<T> &n,
-                                 Vector3<T> &out) {
+                                    Vector3<T> &out) {
   Vector3<T> s;
   s.x = t.scale.x != 0.0 ? n.x / t.scale.x : 0.0;
   s.y = t.scale.y != 0.0 ? n.y / t.scale.y : 0.0;
@@ -96,10 +96,10 @@ void Transform<T>::_transformNormal(const Transform<T> &t, const Vector3<T> &n,
 
 template <typename T>
 void Transform<T>::_lookAt(const Vector3<T> &eye, const Vector3<T> &target,
-                        const Vector3<T> &up, Transform<T> &out) {
+                           const Vector3<T> &up, Transform<T> &out) {
   Matrix4<T> view = Matrix4<T>::lookAt(eye, target, up);
   Matrix4<T> cameraToWorld = Matrix4<T>::inverse(view);
-  Transform<T>::_fromMatrix4(cameraToWorld, out);
+  inlining Transform<T>::_fromMatrix4(cameraToWorld, out);
 }
 
 template <typename T>
@@ -138,101 +138,30 @@ void Transform<T>::_fromMatrix4(const Matrix4<T> &m, Transform<T> &out) {
 }
 
 template <typename T>
-Matrix4<T> Transform<T>::toMatrix4(const Transform<T> &t) {
-  Matrix4<T> out;
-  Transform<T>::_toMatrix4(t, out);
-  return out;
-}
-template <typename T>
-Matrix3<T> Transform<T>::toMatrix3(const Transform<T> &t) {
-  Matrix3<T> out;
-  Transform<T>::_toMatrix3(t, out);
-  return out;
-}
-template <typename T>
-Transform<T> Transform<T>::inverse(const Transform<T> &t) {
+Transform<T> Transform<T>::compose(const Transform<T> &parent,
+                                   const Transform<T> &child) {
   Transform<T> out;
-  Transform<T>::_inverse(t, out);
+  inlining Transform<T>::_compose(parent, child, out);
   return out;
 }
 template <typename T>
-Transform<T> Transform<T>::compose(const Transform<T> &parent, const Transform<T> &child) {
+Transform<T> Transform<T>::lookAt(const Vector3<T> &eye,
+                                  const Vector3<T> &target,
+                                  const Vector3<T> &up) {
   Transform<T> out;
-  Transform<T>::_compose(parent, child, out);
-  return out;
-}
-template <typename T>
-Transform<T> Transform<T>::blend(const Transform<T> &a, const Transform<T> &b, T t) {
-  Transform<T> out;
-  Transform<T>::_blend(a, b, t, out);
-  return out;
-}
-template <typename T>
-Vector3<T> Transform<T>::transformPoint(const Transform<T> &t, const Vector3<T> &p) {
-  Vector3<T> out;
-  Transform<T>::_transformPoint(t, p, out);
-  return out;
-}
-template <typename T>
-Vector3<T> Transform<T>::transformDirection(const Transform<T> &t, const Vector3<T> &v) {
-  Vector3<T> out;
-  Transform<T>::_transformDirection(t, v, out);
-  return out;
-}
-template <typename T>
-Vector3<T> Transform<T>::transformNormal(const Transform<T> &t, const Vector3<T> &n) {
-  Vector3<T> out;
-  Transform<T>::_transformNormal(t, n, out);
-  return out;
-}
-template <typename T>
-Transform<T> Transform<T>::lookAt(const Vector3<T> &eye, const Vector3<T> &target,
-                            const Vector3<T> &up) {
-  Transform<T> out;
-  Transform<T>::_lookAt(eye, target, up, out);
+  inlining Transform<T>::_lookAt(eye, target, up, out);
   return out;
 }
 template <typename T>
 Transform<T> Transform<T>::fromMatrix4(const Matrix4<T> &m) {
   Transform<T> out;
-  Transform<T>::_fromMatrix4(m, out);
+  inlining Transform<T>::_fromMatrix4(m, out);
   return out;
 }
 
-template <typename T>
-Transform<T> Transform<T>::identity() {
-  return Transform<T>{Vector3<T>::zero(), Quaternion<T>::identity(), Vector3<T>::one()};
-}
-
-template <typename T>
-Matrix4<T> Transform<T>::toMatrix4() const { return Transform<T>::toMatrix4(*this); }
-template <typename T>
-Matrix3<T> Transform<T>::toMatrix3() const { return Transform<T>::toMatrix3(*this); }
-template <typename T>
-Transform<T> Transform<T>::inverse() const { return Transform<T>::inverse(*this); }
-template <typename T>
-Transform<T> Transform<T>::blend(const Transform<T> &other, T t) const {
-  return Transform<T>::blend(*this, other, t);
-}
-template <typename T>
-Transform<T> Transform<T>::composedWith(const Transform<T> &child) const {
-  return Transform<T>::compose(*this, child);
-}
-template <typename T>
-Transform<T> Transform<T>::composedInto(const Transform<T> &parent) const {
-  return Transform<T>::compose(parent, *this);
-}
-template <typename T>
-Vector3<T> Transform<T>::transformPoint(const Vector3<T> &p) const {
-  return Transform<T>::transformPoint(*this, p);
-}
-template <typename T>
-Vector3<T> Transform<T>::transformDirection(const Vector3<T> &v) const {
-  return Transform<T>::transformDirection(*this, v);
-}
-template <typename T>
-Vector3<T> Transform<T>::transformNormal(const Vector3<T> &n) const {
-  return Transform<T>::transformNormal(*this, n);
+template <typename T> Transform<T> Transform<T>::identity() {
+  return Transform<T>{Vector3<T>::zero(), Quaternion<T>::identity(),
+                      Vector3<T>::one()};
 }
 
 template <typename T>
@@ -247,8 +176,7 @@ Transform<T> &Transform<T>::rotate(const Quaternion<T> &q) {
   return *this;
 }
 
-template <typename T>
-Transform<T> &Transform<T>::scaleBy(const Vector3<T> &s) {
+template <typename T> Transform<T> &Transform<T>::scaleBy(const Vector3<T> &s) {
   scale = Vector3<T>{scale.x * s.x, scale.y * s.y, scale.z * s.z};
   return *this;
 }
@@ -259,4 +187,59 @@ bool Transform<T>::operator==(const Transform<T> &o) const {
 }
 
 template <typename T>
-bool Transform<T>::operator!=(const Transform<T> &o) const { return !(*this == o); }
+bool Transform<T>::operator!=(const Transform<T> &o) const {
+  return !(*this == o);
+}
+
+template <typename T>
+Matrix4<T> Transform<T>::toMatrix4(const Transform<T> &t) {
+  Matrix4<T> out;
+  inlining Transform<T>::_toMatrix4(t, out);
+  return out;
+}
+
+template <typename T>
+Matrix3<T> Transform<T>::toMatrix3(const Transform<T> &t) {
+  Matrix3<T> out;
+  inlining Transform<T>::_toMatrix3(t, out);
+  return out;
+}
+
+template <typename T>
+Transform<T> Transform<T>::inverse(const Transform<T> &t) {
+  Transform<T> out;
+  inlining Transform<T>::_inverse(t, out);
+  return out;
+}
+
+template <typename T>
+Transform<T> Transform<T>::blend(const Transform<T> &a, const Transform<T> &b,
+                                 T t) {
+  Transform<T> out;
+  inlining Transform<T>::_blend(a, b, t, out);
+  return out;
+}
+
+template <typename T>
+Vector3<T> Transform<T>::transformPoint(const Transform<T> &t,
+                                        const Vector3<T> &p) {
+  Vector3<T> out;
+  inlining Transform<T>::_transformPoint(t, p, out);
+  return out;
+}
+
+template <typename T>
+Vector3<T> Transform<T>::transformDirection(const Transform<T> &t,
+                                            const Vector3<T> &v) {
+  Vector3<T> out;
+  inlining Transform<T>::_transformDirection(t, v, out);
+  return out;
+}
+
+template <typename T>
+Vector3<T> Transform<T>::transformNormal(const Transform<T> &t,
+                                         const Vector3<T> &n) {
+  Vector3<T> out;
+  inlining Transform<T>::_transformNormal(t, n, out);
+  return out;
+}
